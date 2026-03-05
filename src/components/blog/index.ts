@@ -1,0 +1,6 @@
+export { Header } from './Header'
+export { Footer } from './Footer'
+export { PostCard } from './PostCard'
+export { PostContent } from './PostContent'
+export { Sidebar } from './Sidebar'
+export { Pagination } from './Pagination'

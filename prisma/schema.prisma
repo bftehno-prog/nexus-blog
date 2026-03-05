@@ -1,0 +1,364 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model - authors and administrators
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String?
+  password      String?
+  role          UserRole   @default(AUTHOR)
+  avatar        String?
+  bio           String?
+  phone         String?    // Phone number for clients
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  posts         Post[]
+  comments      Comment[]
+  media         Media[]
+  photoClients  PhotoClient[]  // CRM clients linked to this user
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  AUTHOR
+  CLIENT  // Regular client for CRM
+  PHOTOGRAPHER  // Photographer using CRM
+}
+
+// Category model
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  color       String   @default("#6366f1")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  posts       Post[]
+}
+
+// Tag model
+model Tag {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  type        TagType   @default(THEME)
+  color       String?   @default("#00ff41")
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  posts       PostTag[]
+}
+
+enum TagType {
+  LANGUAGE    // Python, JavaScript, etc.
+  TECHNIQUE   // GLSL, Canvas, WebGL, etc.
+  THEME       // AI Art, Generative, Creative Coding, etc.
+}
+
+// Post model
+model Post {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  excerpt     String?
+  content     String
+  coverImage  String?
+  status      PostStatus  @default(DRAFT)
+  featured    Boolean     @default(false)
+  viewCount   Int         @default(0)
+  likeCount   Int         @default(0)
+  authorId    String
+  categoryId  String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  publishedAt DateTime?
+  author      User        @relation(fields: [authorId], references: [id])
+  category    Category?   @relation(fields: [categoryId], references: [id])
+  tags        PostTag[]
+  comments    Comment[]
+  seo         SeoMeta?
+  likes       PostLike[]
+  favorites   PostFavorite[]
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+// Post-Tag many-to-many relation
+model PostTag {
+  postId  String
+  tagId   String
+  post    Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag     Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+}
+
+// Comment model
+model Comment {
+  id          String        @id @default(cuid())
+  content     String
+  authorName  String?
+  authorEmail String?
+  authorAvatar String?      // Avatar for guest comments (auto-generated)
+  sessionId   String?       // For guest comments tracking
+  status      CommentStatus @default(PENDING)
+  postId      String
+  parentId    String?
+  authorId    String?
+  likeCount   Int           @default(0)
+  isEdited    Boolean       @default(false)
+  ipAddress   String?       // For spam detection
+  userAgent   String?       // For spam detection
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  post        Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author      User?         @relation(fields: [authorId], references: [id])
+  parent      Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     Comment[]     @relation("CommentReplies")
+  likes       CommentLike[]
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  SPAM
+  TRASH
+}
+
+// Comment Like (anonymous by session)
+model CommentLike {
+  id        String   @id @default(cuid())
+  commentId String
+  sessionId String
+  createdAt DateTime @default(now())
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, sessionId])
+}
+
+// Media model
+model Media {
+  id            String   @id @default(cuid())
+  filename      String
+  originalName  String
+  mimeType      String
+  size          Int
+  url           String
+  alt           String?
+  uploaderId    String
+  createdAt     DateTime @default(now())
+  uploader      User     @relation(fields: [uploaderId], references: [id])
+}
+
+// SEO Metadata
+model SeoMeta {
+  id                  String   @id @default(cuid())
+  postId              String   @unique
+  metaTitle           String?
+  metaDescription     String?
+  metaKeywords        String?
+  canonicalUrl        String?
+  ogImage             String?
+  ogTitle             String?
+  ogDescription       String?
+  twitterCard         String?
+  twitterTitle        String?
+  twitterDescription  String?
+  post                Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+// Site Settings
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  type      String   @default("string") // string, json, boolean, number
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Navigation Menu
+model MenuItem {
+  id          String     @id @default(cuid())
+  label       String
+  url         String
+  description String?    // Описание для превью
+  imageUrl    String?    // Картинка для превью
+  icon        String?    // Имя иконки из lucide-react
+  order       Int        @default(0)
+  isVisible   Boolean    @default(true)
+  openInNewTab Boolean   @default(false)
+  parentId    String?
+  parent      MenuItem?  @relation("MenuHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children    MenuItem[] @relation("MenuHierarchy")
+}
+
+// Post Like (anonymous by session)
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  sessionId String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, sessionId])
+}
+
+// Post Favorite (anonymous by session)
+model PostFavorite {
+  id        String   @id @default(cuid())
+  postId    String
+  sessionId String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, sessionId])
+}
+
+// Newsletter Subscriber
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  active    Boolean  @default(true)
+  source    String   @default("website") // website, admin, api
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Access Code for protected services
+model AccessCode {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  email       String?    // Email associated with the code
+  service     String     @default("photo-editor-pro") // Service identifier
+  maxUses     Int        @default(1) // Maximum number of uses (0 = unlimited)
+  usedCount   Int        @default(0)
+  expiresAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  isActive    Boolean    @default(true)
+}
+
+// ============ Photographer CRM Models ============
+
+// Client for photographer CRM
+model PhotoClient {
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  instagram     String?
+  telegram      String?
+  notes         String?
+  source        String?       // how they found us
+  status        ClientStatus  @default(LEAD)
+  userId        String?       // Link to user account if registered
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  shoots        PhotoShoot[]
+  payments      Payment[]
+}
+
+enum ClientStatus {
+  LEAD          // potential client
+  ACTIVE        // has upcoming shoots
+  COMPLETED     // finished all shoots
+  ARCHIVED      // old client
+}
+
+// Photo Shoot/Session
+model PhotoShoot {
+  id            String        @id @default(cuid())
+  title         String
+  description   String?
+  location      String?
+  shootDate     DateTime
+  duration      Int           @default(60) // minutes
+  shootType     ShootType     @default(PORTRAIT)
+  status        ShootStatus   @default(SCHEDULED)
+  price         Int           @default(0) // in rubles
+  deposit       Int           @default(0)
+  notes         String?
+  galleryUrl    String?       // link to photo gallery
+  photosCount   Int           @default(0)
+  deliveredAt   DateTime?
+  clientId      String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  client        PhotoClient   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  payments      Payment[]
+}
+
+enum ShootType {
+  PORTRAIT
+  WEDDING
+  FAMILY
+  EVENT
+  COMMERCIAL
+  PRODUCT
+  BOUDOIR
+  NEWBORN
+  GRADUATION
+  CORPORATE
+  OTHER
+}
+
+enum ShootStatus {
+  INQUIRY       // initial request
+  CONFIRMED     // client confirmed
+  SCHEDULED     // date set
+  COMPLETED     // shoot done
+  DELIVERED     // photos sent
+  CANCELLED
+}
+
+// Payment tracking
+model Payment {
+  id            String        @id @default(cuid())
+  amount        Int           // in rubles
+  type          PaymentType   @default(DEPOSIT)
+  status        PaymentStatus @default(PENDING)
+  method        String?       // cash, card, transfer
+  notes         String?
+  paidAt        DateTime?
+  clientId      String
+  shootId       String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  client        PhotoClient   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  shoot         PhotoShoot?   @relation(fields: [shootId], references: [id], onDelete: SetNull)
+}
+
+enum PaymentType {
+  DEPOSIT
+  FULL
+  BALANCE
+  EXTRA
+  REFUND
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+}

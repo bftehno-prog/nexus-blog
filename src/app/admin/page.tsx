@@ -17,11 +17,19 @@ import {
   Users,
   Key,
   ArrowUpRight,
-  Activity
+  Activity,
+  Zap,
+  Calendar,
+  BarChart3,
+  Sparkles,
+  Camera
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { QuickActions } from '@/components/admin/QuickActions'
+import { RecentComments } from '@/components/admin/RecentComments'
+import { ActivityChart, generateMockActivity } from '@/components/admin/ActivityChart'
 
 interface DashboardStats {
   totalPosts: number
@@ -40,6 +48,7 @@ interface RecentPost {
   slug: string
   status: string
   viewCount: number
+  likeCount: number
   createdAt: string
 }
 
@@ -47,6 +56,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [recentPosts, setRecentPosts] = useState<RecentPost[]>([])
   const [loading, setLoading] = useState(true)
+  const [activityData] = useState(() => generateMockActivity())
 
   useEffect(() => {
     async function fetchData() {
@@ -76,139 +86,144 @@ export default function AdminDashboard() {
   }, [])
 
   const statCards = [
-    { title: 'Постов', value: stats?.totalPosts ?? 0, icon: FileText, color: '#00ff41', change: '+12%' },
-    { title: 'Опубликовано', value: stats?.publishedPosts ?? 0, icon: TrendingUp, color: '#00ff41', change: '+8%' },
-    { title: 'Черновиков', value: stats?.draftPosts ?? 0, icon: FileText, color: '#f59e0b', change: '0%' },
-    { title: 'Просмотров', value: stats?.totalViews ?? 0, icon: Eye, color: '#8b5cf6', change: '+24%' },
-    { title: 'Комментариев', value: stats?.totalComments ?? 0, icon: MessageSquare, color: '#ec4899', change: '+5%' },
-    { title: 'Категорий', value: stats?.totalCategories ?? 0, icon: FolderOpen, color: '#06b6d4' },
-    { title: 'Тегов', value: stats?.totalTags ?? 0, icon: Tag, color: '#10b981' }
+    { title: 'Постов', value: stats?.totalPosts ?? 0, icon: FileText, color: '#00ff41', bgColor: 'rgba(0, 255, 65, 0.1)' },
+    { title: 'Опубликовано', value: stats?.publishedPosts ?? 0, icon: TrendingUp, color: '#22c55e', bgColor: 'rgba(34, 197, 94, 0.1)' },
+    { title: 'Черновиков', value: stats?.draftPosts ?? 0, icon: FileText, color: '#f59e0b', bgColor: 'rgba(245, 158, 11, 0.1)' },
+    { title: 'Просмотров', value: stats?.totalViews ?? 0, icon: Eye, color: '#8b5cf6', bgColor: 'rgba(139, 92, 246, 0.1)' },
+    { title: 'Комментариев', value: stats?.totalComments ?? 0, icon: MessageSquare, color: '#ec4899', bgColor: 'rgba(236, 72, 153, 0.1)' },
+    { title: 'Категорий', value: stats?.totalCategories ?? 0, icon: FolderOpen, color: '#06b6d4', bgColor: 'rgba(6, 182, 212, 0.1)' },
+    { title: 'Тегов', value: stats?.totalTags ?? 0, icon: Tag, color: '#10b981', bgColor: 'rgba(16, 185, 129, 0.1)' },
   ]
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Дашборд</h1>
-          <p className="text-[var(--fg-muted)] text-sm">Обзор статистики и быстрые действия</p>
-        </div>
-        <Link href="/admin/posts/new">
-          <Button className="btn-cyber">
-            <Plus className="h-4 w-4 mr-2" />
-            Новый пост
-          </Button>
-        </Link>
-      </div>
+      {/* Quick Actions */}
+      <section>
+        <QuickActions />
+      </section>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-        {statCards.map((stat) => (
-          <Card key={stat.title} className="card-cyber">
-            <CardContent className="p-4">
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center mb-3"
-                style={{ backgroundColor: `${stat.color}20`, boxShadow: `0 0 20px ${stat.color}40` }}
-              >
-                <stat.icon className="h-5 w-5" style={{ color: stat.color }} />
-              </div>
-              <p className="text-2xl font-bold font-display">{loading ? '-' : stat.value.toLocaleString()}</p>
-              <p className="text-sm text-[var(--fg-muted)]">{stat.title}</p>
-              {stat.change && (
-                <p className={`text-xs mt-1 ${stat.change.startsWith('+') ? 'text-green-500' : 'text-yellow-500'}`}>
-                  {stat.change}
+      <section>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+          {statCards.map((stat) => (
+            <Card key={stat.title} className="card-cyber">
+              <CardContent className="p-4">
+                <div
+                  className="w-9 h-9 rounded-lg flex items-center justify-center mb-2"
+                  style={{ backgroundColor: stat.bgColor }}
+                >
+                  <stat.icon className="h-4 w-4" style={{ color: stat.color }} />
+                </div>
+                <p className="text-xl font-bold font-display">
+                  {loading ? '-' : stat.value.toLocaleString()}
                 </p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Link href="/admin/posts" className="group">
-          <Card className="card-cyber cursor-pointer group-hover:border-[var(--accent)] transition-colors">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="w-10 h-10 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center">
-                <FileText className="h-5 w-5 text-[var(--accent)]" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium">Посты</p>
-                <p className="text-xs text-[var(--fg-muted)]">Управление записями</p>
-              </div>
-              <ChevronRight className="h-4 w-4 text-[var(--fg-muted)] group-hover:text-[var(--accent)] transition-colors" />
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/admin/media" className="group">
-          <Card className="card-cyber cursor-pointer group-hover:border-[var(--accent)] transition-colors">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                <ImageIcon className="h-5 w-5 text-purple-500" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium">Медиа</p>
-                <p className="text-xs text-[var(--fg-muted)]">Загрузка файлов</p>
-              </div>
-              <ChevronRight className="h-4 w-4 text-[var(--fg-muted)] group-hover:text-purple-500 transition-colors" />
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/admin/comments" className="group">
-          <Card className="card-cyber cursor-pointer group-hover:border-[var(--accent)] transition-colors relative">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center">
-                <MessageCircle className="h-5 w-5 text-pink-500" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium">Комментарии</p>
-                <p className="text-xs text-[var(--fg-muted)]">Модерация</p>
-              </div>
-              {stats && stats.pendingComments > 0 && (
-                <Badge className="bg-yellow-500 text-black text-xs">
-                  {stats.pendingComments}
-                </Badge>
-              )}
-              <ChevronRight className="h-4 w-4 text-[var(--fg-muted)] group-hover:text-pink-500 transition-colors" />
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/services/crm" className="group">
-          <Card className="card-cyber cursor-pointer group-hover:border-[var(--accent)] transition-colors">
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center">
-                <Users className="h-5 w-5 text-cyan-500" />
-              </div>
-              <div className="flex-1">
-                <p className="font-medium">CRM</p>
-                <p className="text-xs text-[var(--fg-muted)]">Клиенты и съёмки</p>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[var(--fg-muted)] group-hover:text-cyan-500 transition-colors" />
-            </CardContent>
-          </Card>
-        </Link>
-      </div>
+                <p className="text-xs text-[var(--fg-muted)]">{stat.title}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
 
       {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Activity Chart */}
+        <Card className="card-cyber lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="font-display text-lg flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-[var(--accent)]" />
+              Активность за неделю
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ActivityChart data={activityData} />
+          </CardContent>
+        </Card>
+
+        {/* Quick Stats */}
+        <Card className="card-cyber">
+          <CardHeader className="pb-2">
+            <CardTitle className="font-display text-lg flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-[var(--accent)]" />
+              Статистика
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Publication Rate */}
+            <div className="p-3 rounded-lg bg-[var(--bg-secondary)]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-[var(--fg-muted)]">Публикации</span>
+                <span className="text-xs text-green-500">
+                  {stats?.totalPosts && stats.totalPosts > 0 
+                    ? Math.round((stats.publishedPosts / stats.totalPosts) * 100) 
+                    : 0}%
+                </span>
+              </div>
+              <div className="w-full h-2 bg-[var(--bg)] rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-[var(--accent)] to-green-500 rounded-full transition-all duration-500"
+                  style={{ width: `${stats?.totalPosts ? Math.min((stats.publishedPosts / stats.totalPosts) * 100, 100) : 0}%` }}
+                />
+              </div>
+              <div className="flex justify-between mt-2 text-xs text-[var(--fg-muted)]">
+                <span>{stats?.publishedPosts ?? 0} опубликовано</span>
+                <span>{stats?.draftPosts ?? 0} черновиков</span>
+              </div>
+            </div>
+
+            {/* Engagement */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-lg bg-[var(--bg-secondary)] text-center">
+                <p className="text-2xl font-bold text-purple-500">{stats?.totalViews ?? 0}</p>
+                <p className="text-xs text-[var(--fg-muted)]">Просмотров</p>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--bg-secondary)] text-center">
+                <p className="text-2xl font-bold text-pink-500">{stats?.totalComments ?? 0}</p>
+                <p className="text-xs text-[var(--fg-muted)]">Комментариев</p>
+              </div>
+            </div>
+
+            {/* Pending Actions */}
+            {(stats?.pendingComments ?? 0) > 0 && (
+              <Link href="/admin/comments" className="block">
+                <div className="p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 hover:bg-yellow-500/10 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                      <MessageCircle className="h-4 w-4 text-yellow-500" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-yellow-500">
+                        {stats?.pendingComments} комментариев ожидают проверки
+                      </p>
+                      <p className="text-xs text-[var(--fg-muted)]">Нажмите для модерации</p>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Second Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Posts */}
         <Card className="card-cyber">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="font-display text-lg flex items-center gap-2">
-              <Activity className="h-5 w-5 text-[var(--accent)]" />
+              <FileText className="h-5 w-5 text-[var(--accent)]" />
               Последние посты
             </CardTitle>
             <Link href="/admin/posts">
-              <Button variant="ghost" size="sm" className="text-[var(--fg-muted)]">
+              <Button variant="ghost" size="sm" className="text-[var(--fg-muted)] h-8">
                 Все <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
             </Link>
           </CardHeader>
           <CardContent>
             {loading ? (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="h-14 bg-[var(--bg-secondary)] rounded animate-pulse" />
+                  <div key={i} className="h-12 bg-[var(--bg-secondary)] rounded animate-pulse" />
                 ))}
               </div>
             ) : recentPosts.length === 0 ? (
@@ -223,31 +238,31 @@ export default function AdminDashboard() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1">
                 {recentPosts.map((post) => (
                   <Link
                     key={post.id}
                     href={`/admin/posts/${post.id}`}
-                    className="flex items-center justify-between p-3 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors border border-transparent hover:border-[var(--border)] group"
+                    className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[var(--bg-secondary)] transition-colors border border-transparent hover:border-[var(--border)] group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded bg-[var(--bg-secondary)] flex items-center justify-center flex-shrink-0">
                         <FileText className="h-4 w-4 text-[var(--fg-muted)]" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-medium truncate">{post.title}</p>
+                        <p className="text-sm font-medium truncate">{post.title}</p>
                         <p className="text-xs text-[var(--fg-muted)]">
                           {new Date(post.createdAt).toLocaleDateString('ru-RU')}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-2 flex-shrink-0">
                       <Badge
                         variant="outline"
-                        className={post.status === 'PUBLISHED' 
-                          ? 'border-green-500 text-green-500' 
-                          : 'border-yellow-500 text-yellow-500'
-                        }
+                        className={`text-xs ${post.status === 'PUBLISHED' 
+                          ? 'border-green-500/50 text-green-500' 
+                          : 'border-yellow-500/50 text-yellow-500'
+                        }`}
                       >
                         {post.status === 'PUBLISHED' ? 'Опубл.' : 'Черновик'}
                       </Badge>
@@ -263,69 +278,66 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Quick Stats */}
+        {/* Recent Comments */}
         <Card className="card-cyber">
-          <CardHeader className="pb-2">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="font-display text-lg flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-[var(--accent)]" />
-              Активность
+              <MessageCircle className="h-5 w-5 text-[var(--accent)]" />
+              Комментарии
             </CardTitle>
+            <Link href="/admin/comments">
+              <Button variant="ghost" size="sm" className="text-[var(--fg-muted)] h-8">
+                Все <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </Link>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="p-4 rounded-lg bg-[var(--bg-secondary)]">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-[var(--fg-muted)]">Публикации</span>
-                  <span className="text-sm font-medium text-green-500">+{(stats?.publishedPosts ?? 0) > 0 ? 'активно' : 'нет'}</span>
-                </div>
-                <div className="w-full h-2 bg-[var(--bg)] rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-[var(--accent)] to-green-500 rounded-full"
-                    style={{ width: `${stats?.totalPosts ? Math.min((stats.publishedPosts / stats.totalPosts) * 100, 100) : 0}%` }}
-                  />
-                </div>
-                <div className="flex justify-between mt-2 text-xs text-[var(--fg-muted)]">
-                  <span>Опубликовано: {stats?.publishedPosts ?? 0}</span>
-                  <span>Черновиков: {stats?.draftPosts ?? 0}</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-lg bg-[var(--bg-secondary)]">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-[var(--fg-muted)]">Вовлечённость</span>
-                  <span className="text-sm font-medium text-purple-500">{stats?.totalViews ?? 0} просмотров</span>
-                </div>
-                <div className="grid grid-cols-2 gap-4 mt-3">
-                  <div className="text-center">
-                    <p className="text-2xl font-bold">{stats?.totalComments ?? 0}</p>
-                    <p className="text-xs text-[var(--fg-muted)]">Комментариев</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-2xl font-bold">{stats?.totalViews ?? 0}</p>
-                    <p className="text-xs text-[var(--fg-muted)]">Просмотров</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-lg bg-[var(--bg-secondary)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-[var(--fg-muted)]">Структура контента</span>
-                </div>
-                <div className="grid grid-cols-2 gap-4 mt-3">
-                  <div className="text-center">
-                    <p className="text-2xl font-bold">{stats?.totalCategories ?? 0}</p>
-                    <p className="text-xs text-[var(--fg-muted)]">Категорий</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-2xl font-bold">{stats?.totalTags ?? 0}</p>
-                    <p className="text-xs text-[var(--fg-muted)]">Тегов</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <RecentComments />
           </CardContent>
         </Card>
       </div>
+
+      {/* Services Section */}
+      <Card className="card-cyber">
+        <CardHeader className="pb-2">
+          <CardTitle className="font-display text-lg flex items-center gap-2">
+            <Zap className="h-5 w-5 text-[var(--accent)]" />
+            Быстрый доступ к сервисам
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Link href="/services/pdf-tools" className="group">
+              <div className="p-4 rounded-lg border border-red-500/30 bg-red-500/5 hover:border-red-500 hover:bg-red-500/10 transition-all">
+                <FileText className="h-8 w-8 text-red-500 mb-2" />
+                <p className="font-medium text-sm">PDF Инструменты</p>
+                <p className="text-xs text-[var(--fg-muted)]">NEW • Обработка PDF</p>
+              </div>
+            </Link>
+            <Link href="/services/crm" className="group">
+              <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 transition-all">
+                <Camera className="h-8 w-8 text-cyan-500 mb-2" />
+                <p className="font-medium text-sm">CRM Фотографа</p>
+                <p className="text-xs text-[var(--fg-muted)]">Клиенты и съёмки</p>
+              </div>
+            </Link>
+            <Link href="/services/photo-editor" className="group">
+              <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 transition-all">
+                <ImageIcon className="h-8 w-8 text-purple-500 mb-2" />
+                <p className="font-medium text-sm">Фото Редактор</p>
+                <p className="text-xs text-[var(--fg-muted)]">Обработка фото</p>
+              </div>
+            </Link>
+            <Link href="/services/logo-generator" className="group">
+              <div className="p-4 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 transition-all">
+                <Sparkles className="h-8 w-8 text-yellow-500 mb-2" />
+                <p className="font-medium text-sm">Генератор логотипов</p>
+                <p className="text-xs text-[var(--fg-muted)]">AI логотипы</p>
+              </div>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

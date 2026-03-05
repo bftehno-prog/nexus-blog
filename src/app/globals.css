@@ -333,8 +333,8 @@ a {
     0deg,
     transparent,
     transparent 2px,
-    var(--accent-glow) 2px,
-    var(--accent-glow) 4px
+    rgba(0, 255, 65, 0.03) 2px,
+    rgba(0, 255, 65, 0.03) 4px
   );
   pointer-events: none;
   animation: scanMove 8s linear infinite;
@@ -347,7 +347,14 @@ a {
 
 /* Light theme - reduce scanlines effect */
 .light .scanlines::after {
-  opacity: 0.3;
+  opacity: 0.2;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 153, 122, 0.02) 2px,
+    rgba(0, 153, 122, 0.02) 4px
+  );
 }
 
 /* ===== SECTION DIVIDER ===== */

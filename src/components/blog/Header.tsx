@@ -3,12 +3,12 @@
 import Link from 'next/link'
 import { useState, useSyncExternalStore, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Menu, X, Sun, Moon, Bookmark, Zap, ZapOff } from 'lucide-react'
-import { useTheme } from 'next-themes'
+import { Menu, X, Bookmark, Zap, ZapOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Navigation } from './Navigation'
 import { useEnergySaver } from '@/lib/energy-saver'
 import { UserButton } from '@/components/auth/UserButton'
+import { ThemeSwitcher } from './ThemeSwitcher'
 
 // Helper to safely get initial snapshot for SSR
 const emptySubscribe = () => () => {}
@@ -183,7 +183,6 @@ function MobileMenuOverlay({
 
 export function Header({ siteName, categories, menuItems }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const { theme, setTheme, resolvedTheme } = useTheme()
   const { isEnergySaver, toggleEnergySaver } = useEnergySaver()
 
   // Safe way to check if we're on client without triggering lint warning
@@ -192,12 +191,6 @@ export function Header({ siteName, categories, menuItems }: HeaderProps) {
     () => true,
     () => false
   )
-
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-  }
-
-  const isDark = resolvedTheme === 'dark' || !isClient
 
   // Use provided menu items or defaults
   const items = menuItems && menuItems.length > 0 ? menuItems : defaultMenuItems
@@ -244,25 +237,8 @@ export function Header({ siteName, categories, menuItems }: HeaderProps) {
               )}
             </button>
 
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="w-14 h-7 rounded-full border border-[var(--border)] bg-[var(--bg-secondary)] relative cursor-pointer transition-all hover:border-[var(--accent)]"
-              aria-label="Переключить тему"
-            >
-              <span
-                className={`absolute top-1 w-5 h-5 rounded-full bg-[var(--accent)] transition-all duration-300 flex items-center justify-center ${isDark ? 'left-1' : 'left-8'}`}
-                style={{ boxShadow: '0 0 10px var(--accent-glow)' }}
-              >
-                {isClient && (
-                  isDark ? (
-                    <Moon className="w-3 h-3 text-[var(--bg)]" />
-                  ) : (
-                    <Sun className="w-3 h-3 text-[var(--bg)]" />
-                  )
-                )}
-              </span>
-            </button>
+            {/* Theme Switcher */}
+            <ThemeSwitcher compact />
 
             {/* User Menu */}
             <UserButton />

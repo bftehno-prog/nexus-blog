@@ -1,0 +1,389 @@
+/* ===== THEME SYSTEM ===== */
+/* This file contains CSS variables for all three themes */
+
+/* ===== CYBERPUNK THEME (DEFAULT) ===== */
+.theme-cyberpunk {
+  --bg: #0a0a0a;
+  --bg-secondary: #0f0f0f;
+  --fg: #e0e0e0;
+  --fg-muted: #6b6b6b;
+  --accent: #00ff41;
+  --accent-dim: #00cc33;
+  --accent-glow: rgba(0, 255, 65, 0.3);
+  --card: rgba(15, 15, 15, 0.8);
+  --border: rgba(0, 255, 65, 0.2);
+  --grid-color: rgba(0, 255, 65, 0.05);
+  
+  /* Typography */
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'JetBrains Mono', monospace;
+  
+  /* Effects */
+  --card-hover-transform: translateY(-8px) scale(1.02);
+  --card-shadow: 0 0 30px var(--accent-glow), 0 20px 40px rgba(0, 0, 0, 0.3);
+  --transition-speed: 0.3s;
+}
+
+.theme-cyberpunk.light {
+  --bg: #f5f5f5;
+  --bg-secondary: #ffffff;
+  --fg: #1a1a2e;
+  --fg-muted: #4a5568;
+  --accent: #00997a;
+  --accent-dim: #007d63;
+  --accent-glow: rgba(0, 153, 122, 0.15);
+  --card: rgba(255, 255, 255, 0.95);
+  --border: rgba(0, 153, 122, 0.25);
+  --grid-color: rgba(0, 153, 122, 0.06);
+}
+
+/* ===== MINIMAL THEME ===== */
+.theme-minimal {
+  --bg: #ffffff;
+  --bg-secondary: #fafafa;
+  --fg: #1a1a1a;
+  --fg-muted: #666666;
+  --accent: #000000;
+  --accent-dim: #333333;
+  --accent-glow: rgba(0, 0, 0, 0.05);
+  --card: #ffffff;
+  --border: rgba(0, 0, 0, 0.08);
+  --grid-color: transparent;
+  
+  /* Typography */
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  
+  /* Effects */
+  --card-hover-transform: translateY(-2px);
+  --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --transition-speed: 0.2s;
+}
+
+.theme-minimal.dark {
+  --bg: #0a0a0a;
+  --bg-secondary: #141414;
+  --fg: #f5f5f5;
+  --fg-muted: #888888;
+  --accent: #ffffff;
+  --accent-dim: #cccccc;
+  --accent-glow: rgba(255, 255, 255, 0.05);
+  --card: #141414;
+  --border: rgba(255, 255, 255, 0.08);
+}
+
+/* ===== CLASSIC THEME (Habr-like) ===== */
+.theme-classic {
+  --bg: #f7f7f7;
+  --bg-secondary: #ffffff;
+  --fg: #2d2d2d;
+  --fg-muted: #6b6b6b;
+  --accent: #45a545;
+  --accent-dim: #3d8f3d;
+  --accent-glow: rgba(69, 165, 69, 0.12);
+  --card: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --grid-color: transparent;
+  
+  /* Typography */
+  --font-display: 'PT Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'PT Sans', 'Helvetica Neue', Arial, sans-serif;
+  
+  /* Effects */
+  --card-hover-transform: translateY(-2px);
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --transition-speed: 0.2s;
+}
+
+.theme-classic.dark {
+  --bg: #1c1c1c;
+  --bg-secondary: #242424;
+  --fg: #e0e0e0;
+  --fg-muted: #888888;
+  --accent: #5cb85c;
+  --accent-dim: #4cae4c;
+  --accent-glow: rgba(92, 184, 92, 0.15);
+  --card: #242424;
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+/* ===== THEME-SPECIFIC OVERRIDES ===== */
+
+/* Minimal Theme Specific Styles */
+.theme-minimal body {
+  font-family: var(--font-body);
+}
+
+.theme-minimal h1, .theme-minimal h2, .theme-minimal h3,
+.theme-minimal h4, .theme-minimal h5, .theme-minimal h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.theme-minimal .card-cyber {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  backdrop-filter: none;
+  transition: all var(--transition-speed) ease;
+}
+
+.theme-minimal .card-cyber::before {
+  display: none;
+}
+
+.theme-minimal .card-cyber:hover {
+  transform: var(--card-hover-transform);
+  box-shadow: var(--card-shadow);
+  border-color: var(--accent);
+}
+
+.theme-minimal .btn-cyber {
+  background: var(--accent) !important;
+  border: none !important;
+  color: var(--bg) !important;
+  border-radius: 2rem !important;
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.theme-minimal .btn-cyber::before {
+  display: none;
+}
+
+.theme-minimal .btn-cyber:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.theme-minimal .tag-cyber {
+  background: var(--accent-glow);
+  border: none;
+  border-radius: 1rem;
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+
+.theme-minimal .nav-link {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.theme-minimal .nav-link::before,
+.theme-minimal .nav-link::after {
+  display: none;
+}
+
+.theme-minimal .nav-link:hover {
+  color: var(--accent);
+  background: transparent;
+  border-color: transparent;
+}
+
+.theme-minimal .glow-text,
+.theme-minimal .neon-title {
+  text-shadow: none;
+  animation: none;
+}
+
+.theme-minimal .corner-deco {
+  display: none;
+}
+
+.theme-minimal #matrix-canvas,
+.theme-minimal .rain-canvas {
+  display: none;
+}
+
+.theme-minimal .scanlines,
+.theme-minimal .scanlines::after {
+  display: none;
+}
+
+.theme-minimal .grid-bg {
+  display: none;
+}
+
+.theme-minimal .typing-cursor,
+.theme-minimal .cursor-blink {
+  display: none;
+}
+
+.theme-minimal .glitch:hover::before,
+.theme-minimal .glitch:hover::after {
+  display: none;
+}
+
+/* Classic Theme Specific Styles */
+.theme-classic body {
+  font-family: var(--font-body);
+  line-height: 1.7;
+}
+
+.theme-classic h1, .theme-classic h2, .theme-classic h3,
+.theme-classic h4, .theme-classic h5, .theme-classic h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.theme-classic .card-cyber {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  backdrop-filter: none;
+  transition: all var(--transition-speed) ease;
+  padding: 1.25rem;
+}
+
+.theme-classic .card-cyber::before {
+  display: none;
+}
+
+.theme-classic .card-cyber:hover {
+  transform: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--accent);
+}
+
+.theme-classic .btn-cyber {
+  background: var(--accent) !important;
+  border: none !important;
+  color: white !important;
+  border-radius: 0.375rem !important;
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+}
+
+.theme-classic .btn-cyber::before {
+  display: none;
+}
+
+.theme-classic .btn-cyber:hover {
+  background: var(--accent-dim) !important;
+}
+
+.theme-classic .tag-cyber {
+  background: var(--accent-glow);
+  border: none;
+  border-radius: 0.25rem;
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+  color: var(--accent-dim);
+  padding: 0.25rem 0.625rem;
+}
+
+.theme-classic .tag-cyber:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.theme-classic .nav-link {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.theme-classic .nav-link::before,
+.theme-classic .nav-link::after {
+  display: none;
+}
+
+.theme-classic .nav-link:hover {
+  color: var(--accent);
+  background: transparent;
+  border-color: transparent;
+}
+
+.theme-classic .glow-text,
+.theme-classic .neon-title {
+  text-shadow: none;
+  animation: none;
+  color: var(--accent);
+}
+
+.theme-classic .corner-deco {
+  display: none;
+}
+
+.theme-classic #matrix-canvas,
+.theme-classic .rain-canvas {
+  display: none;
+}
+
+.theme-classic .scanlines,
+.theme-classic .scanlines::after {
+  display: none;
+}
+
+.theme-classic .grid-bg {
+  display: none;
+}
+
+.theme-classic .typing-cursor,
+.theme-classic .cursor-blink {
+  display: none;
+}
+
+.theme-classic .glitch:hover::before,
+.theme-classic .glitch:hover::after {
+  display: none;
+}
+
+.theme-classic .section-divider::before,
+.theme-classic .section-divider::after {
+  background: var(--border);
+}
+
+.theme-classic .stat-number {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: none;
+}
+
+.theme-classic .input-cyber,
+.theme-classic .form-cyber {
+  border-radius: 0.375rem;
+  font-family: var(--font-body);
+}
+
+.theme-classic .input-cyber:focus {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.theme-classic .prose-cyber h1,
+.theme-classic .prose-cyber h2,
+.theme-classic .prose-cyber h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.theme-classic .prose-cyber pre {
+  background: var(--bg-secondary);
+  border-left: 3px solid var(--accent);
+  border-radius: 0.375rem;
+}
+
+/* Dark mode specific adjustments for classic */
+.theme-classic.dark .card-cyber:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
